@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Portmanteau Lab — invent a word from two words</title>
+<link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+<header class="masthead">
+  <div class="masthead-inner">
+    <div>
+      <h1>Portmanteau Lab</h1>
+      <p class="tagline">Invent a word. Fuse two words into one.</p>
+    </div>
+    <div class="scoreboard" aria-label="Scoreboard">
+      <span class="score-item">Score <strong id="score-value">0</strong></span>
+      <span class="score-item">Round <strong id="round-value">1/10</strong></span>
+    </div>
+  </div>
+</header>
+<main id="screen" class="screen"></main>
+<footer class="footnote">
+  <p>Portmanteau Lab — an original word game. You invent the blend; the lab judges the fusion, live, with no network.</p>
+</footer>
+<p id="status" class="visually-hidden" role="status" aria-live="polite"></p>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
