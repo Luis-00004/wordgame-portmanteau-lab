@@ -85,6 +85,14 @@ function renderTitle(game) {
 function renderPlay(game) {
   const pair = currentPair(game);
   const feedback = game.feedback;
+  // The difficulty ramp, named out loud so the player feels it climb.
+  const tier = game.roundIndex < 3 ? { label: 'Common blends', cls: 'tier-common' }
+    : game.roundIndex < 7 ? { label: 'Trickier blends', cls: 'tier-tricky' }
+    : { label: 'Rare blends', cls: 'tier-rare' };
+  const multiplier = Math.min(1 + 0.2 * game.streak, 2);
+  const streakBanner = game.streak >= 3
+    ? `<p class="streak-banner" role="status">On a roll! ${game.streak} fusions in a row — multiplier ×${multiplier.toFixed(1)}. Keep fusing!</p>`
+    : '';
   const feedbackHtml = feedback === null ? '<p class="feedback feedback-idle">Type a fusion and press <strong>Enter</strong>.</p>' : `
     <div class="feedback feedback-${feedback.kind}" role="status">
       <p class="feedback-text">${feedback.text}</p>
@@ -106,10 +114,12 @@ function renderPlay(game) {
   <section class="panel play-panel" aria-label="Fusion round">
     <div class="round-head">
       <span class="round-label">Round ${game.roundIndex + 1} of ${ROUNDS_PER_GAME}</span>
+      <span class="tier ${tier.cls}">${tier.label}</span>
       <span class="dots">${dots}</span>
       <span class="streak">Streak ×${(1 + 0.2 * game.streak).toFixed(1)} <span class="streak-count">(${game.streak} in a row)</span></span>
     </div>
-    <div class="flasks">
+    ${streakBanner}
+    <div class="flasks${game.lastBlend === null ? '' : ' fused'}">
       <div class="flask flask-a"><span class="flask-tag">Parent 1</span><span class="flask-word">${pair.a}</span></div>
       <div class="fuse-symbol" aria-hidden="true">+</div>
       <div class="flask flask-b"><span class="flask-tag">Parent 2</span><span class="flask-word">${pair.b}</span></div>
@@ -141,7 +151,7 @@ function renderOver(game) {
     <p class="final-stats">${summary.perfect} perfect blends · ${summary.wild} wild fusions · ${summary.missed} missed · best streak ${summary.bestStreak}</p>
     <ol class="lab-log" aria-label="Full lab log">${rows}</ol>
     <button id="again-button" class="big-button" type="button">Play again</button>
-    <p class="about">Portmanteau Lab — invent words, don't just guess them. A fresh deck is drawn every game.</p>
+    <p class="about">Portmanteau Lab — invent words, don't just guess them. 92 pairs in the deck: a fresh deck every game, never the same twice in a row.</p>
   </section>`;
 }
 
