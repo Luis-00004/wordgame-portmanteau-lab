@@ -11,7 +11,9 @@ const seedParam = Number.parseInt(params.get('seed') ?? '', 10);
 const seed = Number.isInteger(seedParam) ? seedParam : (Math.random() * 0xffffffff) >>> 0;
 const shot = params.get('shot');
 
-const game = newGame(seed);
+// Fixed-seed screenshot scenes skip the last-deck memory, so they stay deterministic;
+// a real (random-seed) game remembers its deck and never repeats it next game.
+const game = newGame(seed, { persist: !Number.isInteger(seedParam) });
 
 function paint() {
   render(game);
