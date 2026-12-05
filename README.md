@@ -27,7 +27,7 @@ Most word games ask you to guess, unscramble or arrange words that already exist
 4. **Streaks multiply.** Consecutive successes raise your multiplier up to ×2. Three misses in a round reveal the classic blend.
 5. **10 rounds, about 3 minutes.** The hint under each pair tells you what the classic blend means.
 
-Every rejected guess explains itself in one line (too short, only one parent used, no fusion, already tried…). 34 curated pairs are in the deck; each game draws 10, shuffled.
+Every rejected guess explains itself in one line (too short, only one parent used, no fusion, already tried…). 92 curated pairs are in the deck; each game draws 10, ramped by rarity (rounds 1–3 common blends, 4–7 trickier, 8–10 rare) and never the same deck twice in a row.
 
 ## Controls
 
