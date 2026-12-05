@@ -3,19 +3,58 @@
 // through a named function here, so the screenshot autopilot can drive the same paths
 // a player does (startGame, submitGuess, skipRound, playAgain).
 import { ROUNDS_PER_GAME, STREAK_STEP, STREAK_CAP, FAIL_COST, gradeTitle } from './config.js';
-import { drawDeck } from './pairs.js';
+import { drawDeck, deckKeys } from './pairs.js';
 import { judgeGuess, MAX_TRIES_PER_ROUND, RARITY_BONUS, OVERLAP_BONUS_PER_LETTER } from './fusion.js';
 
 export const SCREEN_TITLE = 'title';
 export const SCREEN_PLAY = 'play';
 export const SCREEN_OVER = 'over';
 
-/** A fresh session: `seed` fixes the deck order (screenshots pass a fixed seed). */
-export function newGame(seed) {
+/** localStorage key remembering the last game's pairs, so the next game never repeats them. */
+const LAST_DECK_KEY = 'portmanteau-lab-last-deck';
+
+function storage() {
+  try {
+    return typeof globalThis !== 'undefined' ? globalThis.localStorage ?? null : null;
+  } catch {
+    return null;
+  }
+}
+
+function loadLastDeckKeys() {
+  const store = storage();
+  if (store === null) return [];
+  try {
+    const parsed = JSON.parse(store.getItem(LAST_DECK_KEY) ?? '[]');
+    return Array.isArray(parsed) ? parsed.filter((k) => typeof k === 'string') : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveDeckKeys(keys) {
+  const store = storage();
+  if (store === null) return;
+  try {
+    store.setItem(LAST_DECK_KEY, JSON.stringify(keys));
+  } catch {
+    // Private mode / no storage: the game still plays, just without the memory.
+  }
+}
+
+/**
+ * A fresh session: `seed` fixes the deck order (screenshots pass a fixed seed).
+ * `opts.persist` false (screenshot scenes) skips the last-deck memory so scenes
+ * stay deterministic; real games remember their deck and never repeat it next game.
+ */
+export function newGame(seed, opts = {}) {
+  const persist = opts.persist !== false;
+  const deck = drawDeck(ROUNDS_PER_GAME, seed, persist ? loadLastDeckKeys() : []);
+  if (persist) saveDeckKeys(deckKeys(deck));
   return {
     screen: SCREEN_TITLE,
     seed,
-    deck: drawDeck(ROUNDS_PER_GAME, seed),
+    deck,
     roundIndex: 0,
     score: 0,
     streak: 0,
